@@ -245,7 +245,9 @@ func LoadConfigFromPath(path string) (*Config, error) {
 	// On Windows, os.Stat reports 0666 for every file regardless of NTFS ACLs,
 	// so the Unix permission check is meaningless there.
 	// See https://gitlab.com/gitlab-org/cli/-/merge_requests/1569
-	if runtime.GOOS != "windows" && fileInfo.Mode().Perm() != defaultConfigPermission {
+	// Only bits beyond 0600 are too permissive: a stricter mode such as a
+	// read-only 0400 is fine.
+	if runtime.GOOS != "windows" && fileInfo.Mode().Perm()&^defaultConfigPermission != 0 {
 		fmt.Fprintf(os.Stderr, "WARNING: Scaleway configuration file permissions are too "+
 			"permissive. That is insecure.\nYou can fix it with the command "+
 			"'chmod 0600 %s'\n", path)

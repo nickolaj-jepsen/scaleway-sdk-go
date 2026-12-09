@@ -565,6 +565,19 @@ func TestLoadProfileAndActiveProfile(t *testing.T) {
 			expectedDefaultProjectID:      s(v2ValidDefaultProjectID),
 			expectedDefaultRegion:         s(v2ValidDefaultRegion),
 		},
+
+		{
+			name:                          "Read config.yml read-only",
+			env:                           map[string]string{"HOME": "{HOME}"},
+			files:                         map[string]string{".config/scw/config.yml": v2SimpleValidConfigFile},
+			perms:                         0o400,
+			expectedStdout:                "",
+			expectedAccessKey:             s(v2ValidAccessKey),
+			expectedSecretKey:             s(v2ValidSecretKey),
+			expectedDefaultOrganizationID: s(v2ValidDefaultOrganizationID),
+			expectedDefaultProjectID:      s(v2ValidDefaultProjectID),
+			expectedDefaultRegion:         s(v2ValidDefaultRegion),
+		},
 	}
 
 	// create home dir
